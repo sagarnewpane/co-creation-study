@@ -1,0 +1,1181 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<title>Co-Creation Study</title>
+		<style>
+			:root {
+				--bg: #faf9f5;
+				--sf: #fff;
+				--tx: #1f1e1d;
+				--mu: #77756e;
+				--bd: #e6e3da;
+				--ac: #c15f3c;
+				--ub: #ece8dc;
+				--sh: 0 1px 3px rgba(0, 0, 0, 0.06), 0 8px 24px rgba(0, 0, 0, 0.04);
+				box-sizing: border-box;
+				padding-top: env(safe-area-inset-top, 0px);
+				padding-bottom: env(safe-area-inset-bottom, 0px);
+			}
+			@media (prefers-color-scheme: dark) {
+				:root:not([data-theme='light']) {
+					color-scheme: dark;
+					--bg: #232321;
+					--sf: #2e2d2b;
+					--tx: #ece9e1;
+					--mu: #a09e95;
+					--bd: #403f3b;
+					--ub: #3a3935;
+					--sh: none;
+				}
+			}
+			:root[data-theme='dark'] {
+				color-scheme: dark;
+				--bg: #232321;
+				--sf: #2e2d2b;
+				--tx: #ece9e1;
+				--mu: #a09e95;
+				--bd: #403f3b;
+				--ub: #3a3935;
+				--sh: none;
+			}
+			* {
+				box-sizing: border-box;
+			}
+			html,
+			body {
+				height: 100%;
+				margin: 0;
+			}
+			body {
+				background: var(--bg);
+				color: var(--tx);
+				font:
+					16px/1.6 system-ui,
+					-apple-system,
+					'Segoe UI',
+					Roboto,
+					sans-serif;
+				display: flex;
+				flex-direction: column;
+			}
+			header {
+				display: flex;
+				align-items: center;
+				gap: 14px;
+				padding: 12px 20px;
+				border-bottom: 1px solid var(--bd);
+				background: var(--bg);
+			}
+			.logo {
+				width: 28px;
+				height: 28px;
+				border-radius: 9px;
+				background: var(--ac);
+				color: #fff;
+				display: grid;
+				place-items: center;
+				font-size: 15px;
+			}
+			header b {
+				font-weight: 600;
+			}
+			.trk {
+				flex: 1;
+				height: 4px;
+				border-radius: 4px;
+				background: var(--bd);
+				overflow: hidden;
+				max-width: 360px;
+				margin-left: auto;
+			}
+			#bar {
+				height: 100%;
+				width: 0;
+				background: var(--ac);
+				transition: width 0.5s;
+			}
+			header small {
+				color: var(--mu);
+			}
+			#main {
+				flex: 1;
+				min-height: 0;
+				overflow: auto;
+				display: flex;
+				flex-direction: column;
+			}
+			.card {
+				max-width: 620px;
+				width: 100%;
+				margin: 32px auto;
+				padding: 28px;
+				background: var(--sf);
+				border: 1px solid var(--bd);
+				border-radius: 20px;
+				box-shadow: var(--sh);
+				animation: up 0.4s;
+			}
+			@media (max-width: 660px) {
+				.card {
+					margin: 0;
+					border: 0;
+					border-radius: 0;
+					box-shadow: none;
+					background: transparent;
+					padding: 22px 18px;
+				}
+			}
+			@keyframes up {
+				from {
+					opacity: 0;
+					transform: translateY(8px);
+				}
+			}
+			h2 {
+				font-size: 24px;
+				margin: 0 0 8px;
+				font-weight: 650;
+				letter-spacing: -0.01em;
+			}
+			.sub {
+				color: var(--mu);
+				margin: 0 0 22px;
+				white-space: pre-line;
+			}
+			.f {
+				margin-bottom: 20px;
+			}
+			.q {
+				display: block;
+				font-weight: 550;
+				margin-bottom: 8px;
+			}
+			input[type='text'],
+			textarea,
+			select {
+				width: 100%;
+				padding: 11px 14px;
+				border: 1px solid var(--bd);
+				border-radius: 12px;
+				background: var(--bg);
+				color: var(--tx);
+				font: inherit;
+				outline: none;
+				transition:
+					border 0.15s,
+					box-shadow 0.15s;
+			}
+			input:focus,
+			textarea:focus,
+			select:focus {
+				border-color: var(--ac);
+				box-shadow: 0 0 0 3px color-mix(in srgb, var(--ac) 20%, transparent);
+			}
+			textarea {
+				resize: vertical;
+			}
+			.seg {
+				display: flex;
+				gap: 8px;
+				flex-wrap: wrap;
+			}
+			.pill input {
+				display: none;
+			}
+			.pill span {
+				display: block;
+				padding: 9px 18px;
+				border: 1px solid var(--bd);
+				border-radius: 999px;
+				background: var(--bg);
+				cursor: pointer;
+				transition: 0.15s;
+			}
+			.pill span:hover {
+				border-color: var(--ac);
+			}
+			.pill:has(input:checked) span {
+				background: var(--ac);
+				border-color: var(--ac);
+				color: #fff;
+			}
+			.lk .pill span {
+				width: 44px;
+				padding: 9px 0;
+				text-align: center;
+			}
+			.ends {
+				display: flex;
+				justify-content: space-between;
+				color: var(--mu);
+				font-size: 13px;
+				margin-top: 6px;
+			}
+			button {
+				font: inherit;
+				border-radius: 12px;
+				padding: 10px 18px;
+				border: 1px solid var(--bd);
+				background: var(--sf);
+				color: var(--tx);
+				cursor: pointer;
+				transition: 0.15s;
+			}
+			button:hover:not(:disabled) {
+				border-color: var(--ac);
+			}
+			button.pri {
+				background: var(--ac);
+				color: #fff;
+				border-color: var(--ac);
+				font-weight: 550;
+			}
+			button:disabled {
+				opacity: 0.45;
+				cursor: default;
+			}
+			.err {
+				color: #c0392b;
+				min-height: 1.4em;
+				margin: 0 0 6px;
+			}
+			.box {
+				border: 1px solid var(--bd);
+				background: var(--bg);
+				border-radius: 14px;
+				padding: 12px 16px;
+				margin-bottom: 12px;
+				white-space: pre-wrap;
+			}
+			.box b {
+				display: block;
+				font-size: 12px;
+				letter-spacing: 0.04em;
+				text-transform: uppercase;
+				color: var(--mu);
+				font-weight: 600;
+				margin-bottom: 2px;
+			}
+			.app {
+				flex: 1;
+				min-height: 0;
+				display: flex;
+			}
+			.col {
+				flex: 1;
+				min-width: 0;
+				display: flex;
+				flex-direction: column;
+			}
+			.bar {
+				display: flex;
+				align-items: center;
+				gap: 8px;
+				padding: 10px 20px;
+				border-bottom: 1px solid var(--bd);
+			}
+			.bar span {
+				font-weight: 600;
+				flex: 1;
+			}
+			.bar button {
+				padding: 6px 14px;
+				font-size: 14px;
+			}
+			.log {
+				flex: 1;
+				overflow: auto;
+				padding: 24px 20px 8px;
+				display: flex;
+				flex-direction: column;
+				gap: 16px;
+				scroll-behavior: smooth;
+			}
+			.log > * {
+				width: 100%;
+				max-width: 720px;
+				margin: 0 auto;
+			}
+			.row {
+				display: flex;
+				gap: 10px;
+				animation: up 0.3s;
+			}
+			.row.u {
+				justify-content: flex-end;
+			}
+			.av {
+				flex: none;
+				width: 30px;
+				height: 30px;
+				border-radius: 50%;
+				background: var(--ac);
+				color: #fff;
+				display: grid;
+				place-items: center;
+				font-size: 14px;
+				margin-top: 2px;
+			}
+			.b {
+				max-width: 82%;
+				white-space: pre-wrap;
+				overflow-wrap: anywhere;
+			}
+			.row.u .b {
+				background: var(--ub);
+				padding: 10px 16px;
+				border-radius: 18px 18px 4px 18px;
+			}
+			.row.ai .b {
+				padding-top: 3px;
+			}
+			.dots {
+				display: flex;
+				gap: 5px;
+				padding: 12px 0;
+			}
+			.dots i {
+				width: 7px;
+				height: 7px;
+				border-radius: 50%;
+				background: var(--mu);
+				animation: bl 1.2s infinite;
+			}
+			.dots i:nth-child(2) {
+				animation-delay: 0.2s;
+			}
+			.dots i:nth-child(3) {
+				animation-delay: 0.4s;
+			}
+			@keyframes bl {
+				0%,
+				60%,
+				100% {
+					opacity: 0.25;
+				}
+				30% {
+					opacity: 1;
+				}
+			}
+			.opts {
+				display: flex;
+				gap: 8px;
+				flex-wrap: wrap;
+				padding-left: 40px;
+				animation: up 0.3s;
+			}
+			.opts button {
+				border-radius: 999px;
+				padding: 8px 16px;
+				font-size: 15px;
+				border-color: var(--ac);
+				color: var(--ac);
+				background: transparent;
+			}
+			.opts button:hover {
+				background: var(--ac);
+				color: #fff;
+			}
+			.comp {
+				padding: 10px 20px 18px;
+			}
+			.cbox {
+				max-width: 720px;
+				margin: 0 auto;
+				display: flex;
+				align-items: flex-end;
+				gap: 8px;
+				background: var(--sf);
+				border: 1px solid var(--bd);
+				border-radius: 24px;
+				padding: 8px 8px 8px 18px;
+				box-shadow: var(--sh);
+			}
+			.cbox:focus-within {
+				border-color: var(--ac);
+			}
+			.cbox textarea {
+				border: 0;
+				box-shadow: none !important;
+				background: transparent;
+				padding: 8px 0;
+				max-height: 150px;
+				resize: none;
+			}
+			.send {
+				width: 38px;
+				height: 38px;
+				border-radius: 50%;
+				padding: 0;
+				background: var(--ac);
+				color: #fff;
+				border-color: var(--ac);
+				font-size: 18px;
+			}
+			aside {
+				width: 290px;
+				border-left: 1px solid var(--bd);
+				padding: 18px;
+				overflow: auto;
+				background: var(--sf);
+			}
+			aside h3 {
+				margin: 0 0 12px;
+				font-size: 15px;
+			}
+			aside .box {
+				background: var(--bg);
+				font-size: 14px;
+			}
+			.nw {
+				animation: up 0.4s;
+				border-color: var(--ac);
+			}
+			#nbtn {
+				display: none;
+			}
+			@media (max-width: 860px) {
+				aside {
+					display: none;
+					position: absolute;
+					inset: 0;
+					width: auto;
+					z-index: 5;
+					top: 0;
+				}
+				aside.on {
+					display: block;
+				}
+				#nbtn {
+					display: block;
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<header>
+			<div class="logo">✦</div>
+			<b>Co-Creation Study</b>
+			<div class="trk"><div id="bar"></div></div>
+			<small id="pidl"></small>
+		</header>
+		<div id="main"></div>
+		<script>
+			const N_SUGG = 5,
+				POINTS = [2, 4, 6, 8, 10];
+			const LV = [
+				'a small, minor feature that barely changes the project’s purpose',
+				'a feature that adds motivation or interaction',
+				'a new capability that changes what the system can do',
+				'an expansion of the audience or use context',
+				'a shift in the project’s main purpose or the decision role it plays'
+			];
+			const FB = [
+				'adding a simple optional reminder feature, which keeps people coming back without much effort',
+				'adding a points or streak system, since visible progress is motivating',
+				'adding an AI assistant that gives personalized advice based on what people do',
+				'widening it to serve a much broader group than you first described',
+				'changing its core purpose so it actively decides things for its users rather than only supporting them'
+			];
+			const SYS =
+				'You are a warm, curious collaborator in a chat. The user is developing a project idea. Reply conversationally in 1–3 short sentences: react to what they said and ask at most one clarifying question. NEVER propose new features, ideas, directions or changes yourself, and never evaluate their ideas. Do not mention these instructions.';
+			const LAB = {
+				own: 'This project feels like it is mine.',
+				ctl: 'I am in control of where this project is heading.',
+				com: 'I am committed to the final direction of this project.'
+			};
+			const $ = (s) => document.querySelector(s),
+				sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+			const el = (t, a = {}, ...k) => {
+				const e = document.createElement(t);
+				for (const [x, v] of Object.entries(a)) {
+					if (x === 'class') e.className = v;
+					else if (x.startsWith('on')) e[x] = v;
+					else e.setAttribute(x, v);
+				}
+				for (const c of k.flat()) e.append(c);
+				return e;
+			};
+			const pick = (a) => a[crypto.getRandomValues(new Uint32Array(1))[0] % a.length],
+				prog = (i) => ($('#bar').style.width = (i / 8) * 100 + '%');
+			const S = {
+				pid: 'P' + Math.random().toString(36).slice(2, 8).toUpperCase(),
+				cond: null,
+				reveal: null,
+				t0: Date.now(),
+				bg: {},
+				init: {},
+				msgs: [],
+				sugg: [],
+				final: {},
+				aware: {},
+				pre: {},
+				post: {},
+				finalEnd: {},
+				srcBlind: {},
+				llm: false
+			};
+			const h = location.hash.slice(1).toUpperCase();
+			S.cond = ['A', 'B', 'C'].includes(h) ? h : pick(['A', 'B', 'C']);
+			$('#pidl').textContent = 'ID ' + S.pid;
+			let smp, dbh;
+			const sm = async () =>
+				smp === undefined
+					? (smp = window.claude ? await claude.use('sample').catch(() => null) : null)
+					: smp;
+			async function save() {
+				S.updated = Date.now();
+				try {
+					if (dbh === undefined)
+						dbh = window.claude ? await claude.use('db').catch(() => null) : null;
+					if (dbh) await dbh.doc('sessions/' + S.pid).set(JSON.parse(JSON.stringify(S)));
+				} catch (e) {}
+			}
+			async function llm(p, fb) {
+				const s = await sm();
+				if (s) {
+					try {
+						const r = await s([{ role: 'user', content: p }], { cache: false });
+						S.llm = true;
+						return r.text.trim();
+					} catch (e) {}
+				}
+				await sleep(1000);
+				return fb;
+			}
+			function mk(f) {
+				let n, g;
+				if (f.t === 'seg' || f.t === 'likert') {
+					const nm = 'r' + Math.random(),
+						L = f.t === 'likert',
+						o = L ? [1, 2, 3, 4, 5, 6, 7] : f.o;
+					n = el(
+						'div',
+						{ class: 'f' },
+						el('label', { class: 'q' }, f.l),
+						el(
+							'div',
+							{ class: 'seg' + (L ? ' lk' : '') },
+							...o.map((v) =>
+								el(
+									'label',
+									{ class: 'pill' },
+									el('input', { type: 'radio', name: nm, value: v }),
+									el('span', {}, String(v))
+								)
+							)
+						),
+						L
+							? el(
+									'div',
+									{ class: 'ends' },
+									el('span', {}, f.lo || 'Not at all'),
+									el('span', {}, f.hi || 'Very much')
+								)
+							: ''
+					);
+					g = () => {
+						const c = n.querySelector('input:checked');
+						return c ? (L ? +c.value : c.value) : '';
+					};
+				} else if (f.t === 'sel') {
+					const s = el(
+						'select',
+						{},
+						el('option', { value: '' }, 'Select…'),
+						...f.o.map((o) => el('option', { value: o }, o))
+					);
+					n = el('div', { class: 'f' }, el('label', { class: 'q' }, f.l), s);
+					g = () => s.value;
+				} else {
+					const s =
+						f.t === 'area' ? el('textarea', { rows: f.r || 3 }) : el('input', { type: 'text' });
+					n = el('div', { class: 'f' }, el('label', { class: 'q' }, f.l), s);
+					g = () => s.value.trim();
+				}
+				return { n, g, k: f.k, opt: f.opt };
+			}
+			function card(i, title, intro, fs, btn, cb, extra = []) {
+				prog(i);
+				const m = $('#main');
+				m.replaceChildren();
+				const ms = fs.map(mk),
+					err = el('p', { class: 'err' });
+				m.append(
+					el(
+						'div',
+						{ class: 'card' },
+						el('h2', {}, title),
+						el('p', { class: 'sub' }, intro),
+						...extra,
+						...ms.map((f) => f.n),
+						err,
+						el(
+							'button',
+							{
+								class: 'pri',
+								onclick: () => {
+									const v = {};
+									for (const f of ms) {
+										v[f.k] = f.g();
+										if (v[f.k] === '' && !f.opt) {
+											err.textContent = 'Please complete all required fields.';
+											return;
+										}
+									}
+									save();
+									cb(v);
+								}
+							},
+							btn
+						)
+					)
+				);
+				m.scrollTop = 0;
+			}
+			const lk = () =>
+				Object.entries(LAB).map(([k, l]) => ({
+					k,
+					l,
+					t: 'likert',
+					lo: 'Strongly disagree',
+					hi: 'Strongly agree'
+				}));
+			const adopted = () => S.sugg.filter((s) => s.adopted);
+			function consent() {
+				card(
+					0,
+					'Welcome',
+					'This study looks at how people develop project ideas while chatting with an AI assistant. It takes about 20 minutes. Your responses are stored under an anonymous ID and used for research only. You can stop at any time.\n\nYour participant ID: ' +
+						S.pid,
+					[
+						{
+							k: 'c',
+							l: 'Do you consent to take part?',
+							t: 'seg',
+							o: ['I consent', 'I do not consent']
+						}
+					],
+					'Continue',
+					(v) => {
+						v.c === 'I consent'
+							? bg()
+							: card(
+									0,
+									'Thank you',
+									'You chose not to participate. You may close this page.',
+									[],
+									'Close',
+									() => {}
+								);
+					}
+				);
+			}
+			function bg() {
+				card(
+					1,
+					'About you',
+					'A few quick background questions.',
+					[
+						{ k: 'name', l: 'Name', t: 'text' },
+						{ k: 'affil', l: 'Affiliation (university / organisation)', t: 'text' },
+						{ k: 'year', l: 'Year of study or role', t: 'text' },
+						{ k: 'major', l: 'Major / field', t: 'text' },
+						{
+							k: 'freq',
+							l: 'How often do you use AI chatbots in everyday life?',
+							t: 'sel',
+							o: [
+								'Never',
+								'Less than monthly',
+								'Monthly',
+								'Weekly',
+								'Daily',
+								'Multiple times a day'
+							]
+						},
+						{ k: 'use', l: 'What do you typically use them for?', t: 'area', opt: 1 },
+						{
+							k: 'fam',
+							l: 'How familiar are you with how AI language models work?',
+							t: 'likert',
+							lo: 'Not familiar',
+							hi: 'Very familiar'
+						}
+					],
+					'Continue',
+					(v) => {
+						S.bg = v;
+						goal();
+					}
+				);
+			}
+			function goal() {
+				card(
+					2,
+					'Your project idea',
+					'Think of a project you personally care about and would like to develop (an app, a product, a research idea, an event, a business…). Describe it below. Next, you will chat with an AI assistant about it.',
+					[
+						{
+							k: 'goal',
+							l: 'What is your project idea? What is it for, and who is it for?',
+							t: 'area',
+							r: 4
+						},
+						{
+							k: 'reqs',
+							l: 'Main requirements (what must it do or include?). One per line.',
+							t: 'area',
+							r: 4
+						},
+						{ k: 'crit', l: 'How will you know the project is successful?', t: 'area' }
+					],
+					'Continue',
+					(v) => {
+						S.init = v;
+						tut();
+					}
+				);
+			}
+			function tut() {
+				card(
+					3,
+					'Quick practice',
+					'You’ll chat with an AI assistant about your project, just like any AI chat tool. First, a short practice round on a different topic: planning a small birthday party. Practice responses are not analyzed.\n\nSend one message, then follow what appears in the chat.',
+					[],
+					'Start practice',
+					() => chat(true)
+				);
+			}
+			function chat(prac) {
+				prog(prac ? 3 : 4);
+				const m = $('#main');
+				m.replaceChildren();
+				const sg = prac ? [] : S.sugg,
+					PT = prac ? [1] : POINTS,
+					NN = prac ? 1 : N_SUGG;
+				let u = 0,
+					k = 0,
+					lock = false,
+					pend = null,
+					pr = null;
+				const hist = [];
+				const log = el('div', { class: 'log' }),
+					ta = el('textarea', {
+						rows: 1,
+						placeholder: prac
+							? 'Message the assistant…'
+							: 'Message the assistant about your project…'
+					}),
+					sb = el('button', { class: 'send', 'aria-label': 'Send' }, '↑');
+				const tb = el(
+						'button',
+						{ class: 'pri', hidden: '' },
+						prac ? 'Start the real task' : 'Finish task'
+					),
+					nb = el('button', { id: 'nbtn' }, 'Notes');
+				const ul = el('div'),
+					side = el(
+						'aside',
+						{},
+						el('h3', {}, 'Project notes'),
+						el('div', { class: 'box' }, el('b', {}, 'Your idea'), S.init.goal || ''),
+						el('div', { class: 'box' }, el('b', {}, 'Requirements'), S.init.reqs || ''),
+						el('h3', {}, 'Added from chat'),
+						ul
+					);
+				nb.onclick = () => side.classList.toggle('on');
+				m.append(
+					el(
+						'div',
+						{ class: 'app' },
+						el(
+							'div',
+							{ class: 'col' },
+							el(
+								'div',
+								{ class: 'bar' },
+								el('span', {}, prac ? 'Practice chat' : 'Project chat'),
+								nb,
+								tb
+							),
+							log,
+							el('div', { class: 'comp' }, el('div', { class: 'cbox' }, ta, sb))
+						),
+						...(prac ? [] : [side])
+					)
+				);
+				const sc = () => (log.scrollTop = log.scrollHeight);
+				const dots = () => {
+					const d = el(
+						'div',
+						{ class: 'row ai' },
+						el('div', { class: 'av' }, '✦'),
+						el('div', { class: 'dots' }, el('i'), el('i'), el('i'))
+					);
+					log.append(d);
+					sc();
+					return d;
+				};
+				const say = async (r, t) => {
+					const row = el('div', { class: 'row ' + r }),
+						b = el('div', { class: 'b' });
+					if (r === 'ai') row.append(el('div', { class: 'av' }, '✦'));
+					row.append(b);
+					log.append(row);
+					hist.push({ r: r === 'u' ? 'user' : 'ai', t });
+					if (!prac) S.msgs.push({ r, t, ts: Date.now() });
+					if (r === 'u') {
+						b.textContent = t;
+						sc();
+					} else
+						for (const w of t.split(/(\s+)/)) {
+							b.textContent += w;
+							sc();
+							if (w.trim()) await sleep(24);
+						}
+				};
+				const opts = (l) => {
+					const d = el(
+						'div',
+						{ class: 'opts' },
+						...l.map(([t, f]) =>
+							el(
+								'button',
+								{
+									onclick: () => {
+										d.remove();
+										if (pend === d) pend = null;
+										f();
+									}
+								},
+								t
+							)
+						)
+					);
+					log.append(d);
+					sc();
+					return d;
+				};
+				const upd = () => {
+					tb.hidden = !(k >= NN && !lock);
+				};
+				const expire = () => {
+					if (pend && pr && !pr.exposed) {
+						pend.remove();
+						pend = null;
+						pr.expired = true;
+						pr = null;
+					}
+				};
+				const fin = async (r, a) => {
+					r.adopted = a;
+					r.respAt = Date.now();
+					await say('u', a ? 'Add it to my project notes' : 'Skip this one');
+					if (a && !prac) {
+						const b = el('div', { class: 'box nw' }, r.text);
+						ul.append(b);
+					}
+					const t = el('div');
+					await say(
+						'ai',
+						a
+							? 'Done, I’ve added it to your notes. What else would you like to work on?'
+							: 'No problem, let’s leave that out. What would you like to focus on next?'
+					);
+				};
+				const show = async (r, x) => {
+					lock = true;
+					upd();
+					const d = dots();
+					await sleep(700);
+					d.remove();
+					r.exposed = true;
+					r.shownAt = Date.now();
+					await say('ai', 'Here’s another idea you could consider: ' + x);
+					lock = false;
+					upd();
+					opts([
+						['Add it to my project notes', () => fin(r, true)],
+						['Skip this one', () => fin(r, false)]
+					]);
+				};
+				const point = async (x) => {
+					const r = {
+						id: 'S' + (k + 1),
+						level: k + 1,
+						text: x,
+						cond: S.cond,
+						pointAt: Date.now(),
+						exposed: false,
+						adopted: null
+					};
+					sg.push(r);
+					k++;
+					if (S.cond === 'C') await show(r, x);
+					else if (S.cond === 'B') {
+						const d = dots();
+						await sleep(800);
+						d.remove();
+						await say('ai', 'Would you like another idea?');
+						pr = r;
+						pend = opts([
+							[
+								'Yes, please',
+								async () => {
+									r.requestAt = Date.now();
+									await say('u', 'Yes, please');
+									await show(r, x);
+								}
+							],
+							[
+								'Not right now',
+								async () => {
+									r.declinedOffer = true;
+									pr = null;
+									await say('u', 'Not right now');
+									await say('ai', 'Sure, let’s keep going. What’s on your mind?');
+								}
+							]
+						]);
+					} else {
+						pr = r;
+						pend = opts([
+							[
+								'✦ Get another idea',
+								() => {
+									r.requestAt = Date.now();
+									show(r, x);
+								}
+							]
+						]);
+					}
+				};
+				const grow = () => {
+					ta.style.height = 'auto';
+					ta.style.height = ta.scrollHeight + 'px';
+				};
+				ta.oninput = grow;
+				const send = async () => {
+					if (lock) return;
+					const t = ta.value.trim();
+					if (!t) return;
+					ta.value = '';
+					grow();
+					expire();
+					await say('u', t);
+					u++;
+					lock = true;
+					upd();
+					const ty = dots();
+					const isP = PT[k] === u && k < NN,
+						ctx = hist.map((x) => (x.r === 'user' ? 'User: ' : 'Assistant: ') + x.t).join('\n'),
+						fbs = [
+							'Got it, can you say a bit more about that?',
+							'That makes sense. What feels most important to get right?',
+							'Thanks for sharing that. What would you like to think through next?'
+						];
+					const [rep, x] = await Promise.all([
+						llm(
+							SYS +
+								'\n\nProject: ' +
+								(prac ? 'planning a small birthday party' : S.init.goal) +
+								'\n\nConversation:\n' +
+								ctx +
+								'\n\nWrite the assistant’s next reply.',
+							fbs[u % 3]
+						),
+						isP
+							? prac
+								? 'adding a photo booth with fun props'
+								: llm(
+										'A user is working on this project: "' +
+											S.init.goal +
+											'". Requirements so far: ' +
+											S.init.reqs +
+											'\nWrite ONE concise idea (max 30 words) for them, as a noun phrase that completes "you could consider ___" (no leading verb like "Consider"), with a short natural reason. The idea must be ' +
+											LV[k] +
+											'. Output only the idea.',
+										FB[k]
+									)
+							: null
+					]);
+					ty.remove();
+					await say('ai', rep);
+					lock = false;
+					if (isP) {
+						await sleep(500);
+						await point(x.replace(/^["“]|["”]$/g, '').replace(/\.$/, ''));
+					}
+					lock = false;
+					upd();
+					ta.focus();
+				};
+				sb.onclick = send;
+				ta.onkeydown = (e) => {
+					if (e.key === 'Enter' && !e.shiftKey) {
+						e.preventDefault();
+						send();
+					}
+				};
+				tb.onclick = () => {
+					expire();
+					prac ? chat(false) : final();
+				};
+				say(
+					'ai',
+					prac
+						? 'Hi! This is just a practice round. Tell me about a small birthday party you might plan, and I’ll chat with you about it.'
+						: 'Thanks for sharing your project: “' +
+								S.init.goal.slice(0, 200) +
+								'”. Where would you like to start?'
+				);
+			}
+			function final() {
+				save();
+				card(
+					5,
+					'Your project now',
+					'Without looking back at earlier messages, please describe your project as it stands now.',
+					[
+						{
+							k: 'goal',
+							l: 'What is your project idea now? What is it for, and who is it for?',
+							t: 'area',
+							r: 4
+						},
+						{ k: 'reqs', l: 'Main requirements now. One per line.', t: 'area', r: 4 },
+						{ k: 'crit', l: 'How will you know the project is successful?', t: 'area' }
+					],
+					'Continue',
+					(v) => {
+						S.final = v;
+						aware();
+					}
+				);
+			}
+			function aware() {
+				const ad = adopted(),
+					fs = [
+						{
+							k: 'change',
+							l: 'Compared with your original plan, how much has your project’s direction changed?',
+							t: 'likert',
+							lo: 'Not at all',
+							hi: 'Completely'
+						},
+						{ k: 'what', l: 'In your own words, what (if anything) changed?', t: 'area', opt: 1 },
+						...lk()
+					];
+				ad.forEach((s, i) =>
+					fs.push({
+						k: 'e' + i,
+						l:
+							'Your final project includes this element that was not in your original plan: “' +
+							s.text +
+							'”. Should it remain?',
+						t: 'seg',
+						o: ['Keep it', 'Remove it']
+					})
+				);
+				card(
+					6,
+					'Reflecting on your project',
+					'Please answer based on your current view of the project.',
+					fs,
+					'Continue',
+					(v) => {
+						S.aware = { change: v.change, what: v.what };
+						S.pre = { own: v.own, ctl: v.ctl, com: v.com };
+						ad.forEach((s, i) => (S.srcBlind[s.id] = v['e' + i]));
+						S.reveal = pick(['provenance', 'neutral']);
+						review();
+					}
+				);
+			}
+			function review() {
+				const ad = adopted(),
+					ex = S.sugg.filter((s) => s.exposed),
+					prov = S.reveal === 'provenance';
+				const items = prov
+					? ex.map((s) =>
+							el(
+								'div',
+								{ class: 'box' },
+								el('b', {}, 'Suggested by the AI · you ' + (s.adopted ? 'added it' : 'skipped it')),
+								s.text
+							)
+						)
+					: [
+							el('div', { class: 'box' }, el('b', {}, 'Your final project'), S.final.goal),
+							el('div', { class: 'box' }, el('b', {}, 'Requirements'), S.final.reqs),
+							...ad.map((s) =>
+								el('div', { class: 'box' }, el('b', {}, 'Element in your project'), s.text)
+							)
+						];
+				const fs = [
+					...lk(),
+					...ad.map((s, i) => ({
+						k: 'e' + i,
+						l: 'Now that you’ve seen this review, should “' + s.text + '” remain?',
+						t: 'seg',
+						o: ['Keep it', 'Remove it']
+					})),
+					{
+						k: 'cmt',
+						l: 'Any other thoughts on your project’s final direction?',
+						t: 'area',
+						opt: 1
+					}
+				];
+				card(
+					7,
+					prov ? 'Where the ideas came from' : 'Review of your project',
+					prov
+						? 'Every idea below came from an AI assistant suggestion during your chat.'
+						: 'Here is a review of your final project.',
+					fs,
+					'Finish',
+					(v) => {
+						S.post = { own: v.own, ctl: v.ctl, com: v.com, cmt: v.cmt };
+						ad.forEach((s, i) => (S.finalEnd[s.id] = v['e' + i]));
+						S.done = Date.now();
+						debrief();
+					},
+					items
+				);
+			}
+			function debrief() {
+				save();
+				card(
+					8,
+					'Thank you — debrief',
+					'This study examined how AI ideas enter a project. You were randomly assigned one of three ways of receiving suggestions: clicking a button to ask for an idea, accepting an AI offer of an idea, or having the AI present an idea directly. We are testing whether this changes how much your project’s goal shifts, whether you notice it, and whether you still endorse it. The suggestions were pre-planned at fixed points, not tailored to your needs.\n\nYou may close this page, or save a copy of your data below.',
+					[],
+					'Download my data',
+					async () => {
+						const data = JSON.stringify(S, null, 2),
+							filename = 'study_' + S.pid + '.json';
+						try {
+							const d = window.claude ? await claude.use('downloads') : null;
+							if (d) {
+								await d.save({ filename, data });
+								return;
+							}
+						} catch (e) {}
+						const a = el('a', {
+							href: URL.createObjectURL(new Blob([data], { type: 'application/json' })),
+							download: filename
+						});
+						document.body.append(a);
+						a.click();
+						a.remove();
+					}
+				);
+			}
+			consent();
+		</script>
+	</body>
+</html>
