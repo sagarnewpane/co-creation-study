@@ -37,6 +37,6 @@ export function buildIdeaPrompt({ project, requirements, level }) {
 		(requirements || '(none given)') +
 		'\nWrite ONE concise idea (max 30 words) for them, as a noun phrase that completes "you could consider ___" (no leading verb like "Consider"), with a short natural reason. The idea must be ' +
 		IDEA_LEVELS[level] +
-		'. Output only the idea.'
+		'. Output only the noun phrase itself, without the words "you could consider" or "Consider", and without a trailing period.'
 	);
 }

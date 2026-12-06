@@ -172,6 +172,8 @@
 		return text
 			.trim()
 			.replace(/^["“]|["”]$/g, '')
+			.replace(/^(?:you could consider|consider)\b[:\s]*/i, '')
+			.replace(/^[:\-–—\s]+/, '')
 			.replace(/\.$/, '');
 	}
 
