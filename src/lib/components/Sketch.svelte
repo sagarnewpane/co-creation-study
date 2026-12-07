@@ -5,6 +5,9 @@
 <figure class:screen={sketch.layout === 'screen'}>
 	<figcaption>{sketch.layout === 'screen' ? 'Screen sketch' : 'Concept board'}</figcaption>
 	<h3>{sketch.title}</h3>
+	{#if sketch.colorNote}<p class="color-note">
+			<strong>Requested colors</strong> · {sketch.colorNote}
+		</p>{/if}
 	<div class="panels">
 		{#each sketch.panels as panel, i (i)}
 			<div class="panel">
@@ -54,6 +57,9 @@
 	p {
 		margin: 0.25rem 0 0;
 		font-size: 0.92rem;
+	}
+	.color-note {
+		margin: 0 0 0.75rem;
 	}
 	.screen {
 		border: 2px solid #625380;

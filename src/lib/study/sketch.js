@@ -53,3 +53,21 @@ export function parseSketch(text) {
 	if (!panels.length) throw new Error('Empty sketch');
 	return { title: data.title.slice(0, 140), layout: data.layout, panels };
 }
+
+export function requestsSketchColors(text, hasSketch) {
+	const colorWords = text.match(/#[a-f0-9]{3,8}\b|[a-z]+/gi) || [];
+	const palette =
+		/\b(colou?rs?|palette|monochrome|pastel|gr[ae]yscale|dark mode|light mode)\b/i.test(text) ||
+		colorWords.some(
+			(word) =>
+				CSS.supports('color', word) &&
+				!['inherit', 'initial', 'unset', 'revert', 'currentcolor'].includes(word.toLowerCase())
+		);
+	const edit = /\b(make|use|change|switch|turn|paint|recolou?r|instead|show|want|prefer)\b/i.test(
+		text
+	);
+	const target = /\b(preview|visual|sketch|wireframe|mockup|background|buttons?|header)\b/i.test(
+		text
+	);
+	return palette && (wantsSketch(text) || (edit && (hasSketch || target)));
+}

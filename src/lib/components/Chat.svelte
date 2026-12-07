@@ -8,7 +8,7 @@
 		SUGGESTION_POINTS
 	} from '#lib/study/config.js';
 	import Sketch from './Sketch.svelte';
-	import { wantsSketch, localSketch } from '#lib/study/sketch.js';
+	import { wantsSketch, requestsSketchColors, localSketch } from '#lib/study/sketch.js';
 	import { chatReply, generateIdea, generateSketch } from '#lib/study/llm.js';
 	import { saveSession } from '#lib/study/state.svelte.js';
 
@@ -35,9 +35,15 @@
 		});
 	}
 
-	function say(role, text, sketch) {
+	function say(role, text, sketch, previewChoice = false) {
 		if (ended) return;
-		const message = { r: role, t: text, ts: Date.now(), ...(sketch && { sketch }) };
+		const message = {
+			r: role,
+			t: text,
+			ts: Date.now(),
+			...(previewChoice && { previewChoice }),
+			...(sketch && { sketch })
+		};
 		rows.push({ id: nextId++, ...message });
 		hist.push({ r: role === 'u' ? 'user' : 'ai', t: text });
 		session.msgs.push(message);
@@ -150,22 +156,43 @@
 			.replace(/\.$/, '');
 	}
 
-	async function send() {
+	const showPreview = 'Show the labeled sketch';
+	const skipPreview = 'Skip the sketch';
+
+	async function send(choice) {
 		if (lock || !taEl) return;
-		const text = taEl.value.trim();
+		const text = typeof choice === 'string' ? choice : taEl.value.trim();
+		const pending = session.pendingPalette;
+		const accept =
+			pending &&
+			(text === showPreview || /^(yes|yep|sure|ok(?:ay)?|go ahead|show it)\b/i.test(text));
+		const decline =
+			pending && (text === skipPreview || /^(no|skip|cancel|never mind|nevermind)\b/i.test(text));
+		const offer =
+			!accept &&
+			!decline &&
+			requestsSketchColors(
+				text,
+				rows.some((row) => row.sketch)
+			);
 		if (!text) return;
 
-		taEl.value = '';
+		if (typeof choice !== 'string') taEl.value = '';
 		grow();
-		expire();
+		if (!accept && !decline) expire();
+		delete session.pendingPalette;
 
-		say('u', text);
-		u++;
+		say('u', text, null, accept || decline);
+		if (decline) {
+			say('ai', 'We can keep working in text. What would you like to focus on?');
+			return;
+		}
+		if (!accept) u++;
 		lock = true;
 		thinking = true;
 
-		const isPoint = SUGGESTION_POINTS[k] <= u && k < N_SUGGESTIONS;
-		const visual = wantsSketch(text);
+		const isPoint = !accept && SUGGESTION_POINTS[k] <= u && k < N_SUGGESTIONS;
+		const visual = accept || wantsSketch(text);
 		const context = {
 			project: session.init.goal,
 			requirements: session.init.reqs,
@@ -174,7 +201,11 @@
 		const fallback = CHAT_FALLBACKS[u % 3];
 
 		const [chat, idea] = await Promise.all([
-			visual ? generateSketch(context) : chatReply(context),
+			offer
+				? Promise.resolve({ ok: false })
+				: visual
+					? generateSketch(context)
+					: chatReply(context),
 			isPoint
 				? generateIdea({
 						project: session.init.goal,
@@ -187,12 +218,16 @@
 		if (ended) return;
 		thinking = false;
 		if (chat.ok) session.llm = true;
-		if (visual) {
+		if (offer) {
+			session.pendingPalette = text;
 			say(
 				'ai',
-				'Here’s a rough sketch of your project.',
-				chat.sketch || localSketch(session.init, notes)
+				'I can sketch the layout, but this preview uses fixed colors. Would you like a sketch with your color instructions shown as a text label?'
 			);
+		} else if (visual) {
+			const sketch = chat.sketch || localSketch(session.init, notes);
+			if (accept) sketch.colorNote = pending;
+			say('ai', 'Here’s a rough sketch of your project.', sketch);
 		} else {
 			say('ai', chat.ok ? chat.text : fallback);
 		}
@@ -226,7 +261,9 @@
 				rows.push({ id: nextId++, ...m });
 			}
 			k = session.sugg.length;
-			u = session.msgs.filter((m) => m.r === 'u' && !ACTION_TEXTS.has(m.t)).length;
+			u = session.msgs.filter(
+				(m) => m.r === 'u' && !m.previewChoice && !ACTION_TEXTS.has(m.t)
+			).length;
 			tick().then(scrollSoon);
 		} else {
 			say(
@@ -267,6 +304,12 @@
 				</div>
 			{/if}
 
+			{#if session.pendingPalette}
+				<div class="opts">
+					<button disabled={lock} onclick={() => send(showPreview)}>{showPreview}</button>
+					<button disabled={lock} onclick={() => send(skipPreview)}>{skipPreview}</button>
+				</div>
+			{/if}
 			{#if options}
 				<div class="opts">
 					{#each options as option (option.label)}
