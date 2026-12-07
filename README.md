@@ -109,6 +109,9 @@ JSON instead; the debrief offers a **Retry save** button.
 
 The project uses `@sveltejs/adapter-vercel` with the `nodejs22.x` runtime.
 
+GitHub is connected to the Vercel project (`sagarnewpane/co-creation-study`). Pushes to
+`main` deploy to production automatically, and pull requests get preview deployments.
+
 ```bash
 vercel link --project co-creation-study
 vercel env add GROQ_API_KEY production
