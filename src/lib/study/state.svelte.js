@@ -91,6 +91,7 @@ export function resumeStep(s) {
 	if (s.done || Object.keys(s.post ?? {}).length) return 'debrief';
 	if (Object.keys(s.aware ?? {}).length) return 'review';
 	if (s.final?.goal) return 'aware';
+	if (s.chatEndedAt) return 'final';
 	if (s.msgs?.length || s.sugg?.length) return 'chat';
 	if (s.init?.goal) return 'tut';
 	if (s.bg?.name) return 'goal';

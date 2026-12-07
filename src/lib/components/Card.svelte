@@ -4,7 +4,6 @@
 	let { title, intro = '', fields = [], button = 'Continue', onSubmit, children } = $props();
 
 	let values = $state({});
-	for (const f of fields) values[f.k] = '';
 
 	let error = $state('');
 
@@ -12,7 +11,7 @@
 		const result = {};
 		for (const f of fields) {
 			result[f.k] = values[f.k] ?? '';
-			if (result[f.k] === '' && !f.opt) {
+			if (String(result[f.k]).trim() === '' && !f.opt) {
 				error = 'Please complete all required fields.';
 				return;
 			}
@@ -32,6 +31,6 @@
 		<Field {field} {values} />
 	{/each}
 
-	<p class="err">{error}</p>
+	<p class="err" role="alert">{error}</p>
 	<button class="pri" onclick={submit}>{button}</button>
 </div>

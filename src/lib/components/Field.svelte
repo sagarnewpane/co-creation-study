@@ -1,6 +1,7 @@
 <script>
 	let { field, values } = $props();
 
+	let customGoal = '';
 	const name = 'r' + Math.random().toString(36).slice(2);
 	const options = $derived(field.t === 'likert' ? [1, 2, 3, 4, 5, 6, 7] : (field.o ?? []));
 
@@ -11,8 +12,8 @@
 
 {#if field.t === 'seg' || field.t === 'likert'}
 	<div class="f">
-		<label class="q">{field.l}</label>
-		<div class="seg" class:lk={field.t === 'likert'}>
+		<div class="q" id={name}>{field.l}</div>
+		<div role="radiogroup" aria-labelledby={name} class="seg" class:lk={field.t === 'likert'}>
 			{#each options as value (value)}
 				<label class="pill">
 					<input
@@ -33,15 +34,22 @@
 			</div>
 		{/if}
 	</div>
-{:else if field.t === 'sel'}
+{:else if field.t === 'sel' || field.t === 'starter'}
 	<div class="f">
 		<label class="q" for={field.k}>{field.l}</label>
 		<select
 			id={field.k}
 			value={values[field.k] ?? ''}
-			onchange={(e) => (values[field.k] = e.currentTarget.value)}
+			onchange={(e) => {
+				const next = e.currentTarget.value;
+				if (field.t === 'starter') {
+					if (!values.starter) customGoal = values.goal || '';
+					values.goal = next || customGoal;
+				}
+				values[field.k] = next;
+			}}
 		>
-			<option value="">Select…</option>
+			<option value="">{field.t === 'starter' ? 'Write my own idea' : 'Select…'}</option>
 			{#each field.o as option (option)}
 				<option value={option}>{option}</option>
 			{/each}

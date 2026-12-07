@@ -2,7 +2,7 @@
 
 A web app for running a study on how AI suggestions shape a person's project goals.
 It is a SvelteKit port of the original single-file prototype (`reference/original-study.html`),
-with the same visual design, study flow, and data schema — plus a real LLM behind a
+with a guided project workspace and a real LLM behind a
 server-side [Groq](https://console.groq.com/docs/overview) proxy.
 
 Live deployment: **https://co-creation-study-iota.vercel.app**
@@ -12,8 +12,8 @@ Live deployment: **https://co-creation-study-iota.vercel.app**
 ## What the study does
 
 1. Consent, background questions, and a description of the participant's project idea.
-2. A short practice chat (not analysed), then the real chat about their project.
-3. The assistant gives **five pre-planned suggestions** — after the participant's
+2. Participants choose an editable starter or write their own idea, read the chat guide, and begin their project chat. They can request inline concept boards or screen sketches and end chat at any point.
+3. The assistant schedules **up to five suggestions** — after the participant's
    2nd, 4th, 6th, 8th, and 10th messages — each escalating in how much it changes the project.
 4. Participants describe their project again, rate ownership / control / commitment, then
    review the result and decide whether the suggested elements stay.
@@ -149,6 +149,7 @@ included in the client bundle.
 - **Privacy:** the background form asks for name and affiliation. That is PII even though
   the participant ID is anonymous — restrict database access, and update consent/IRB text
   or drop those fields if the protocol requires anonymity.
+- The session also records the selected starter, chat end time, and requested sketches.
 
 ## Scripts
 
@@ -165,8 +166,6 @@ included in the client bundle.
   participant IDs and condition randomisation use `crypto` at startup.
 - **Prompts live on the server.** The exact wording of the system prompt and idea prompts
   is not in the browser bundle, so it cannot be inspected or edited by participants.
-- **Practice suggestions are discarded.** Only real-chat suggestions are stored, matching
-  the original study logic.
 - **Fallbacks are intentionally identical** to the original prototype so a Groq outage does
   not break a session.
 - **Database writes are server-only.** `@supabase/server`'s `createAdminClient` is called in

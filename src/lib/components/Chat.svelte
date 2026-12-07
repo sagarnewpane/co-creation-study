@@ -5,17 +5,16 @@
 		CHAT_FALLBACKS,
 		IDEA_FALLBACKS,
 		N_SUGGESTIONS,
-		PRACTICE_IDEA,
 		SUGGESTION_POINTS
 	} from '#lib/study/config.js';
-	import { chatReply, generateIdea } from '#lib/study/llm.js';
+	import Sketch from './Sketch.svelte';
+	import { wantsSketch, localSketch } from '#lib/study/sketch.js';
+	import { chatReply, generateIdea, generateSketch } from '#lib/study/llm.js';
 	import { saveSession } from '#lib/study/state.svelte.js';
 
-	let { session, practice = false, onFinish } = $props();
+	let { session, onFinish } = $props();
 
-	const N = practice ? 1 : N_SUGGESTIONS;
-	const POINTS = practice ? [1] : SUGGESTION_POINTS;
-
+	let ended = false;
 	let logEl = $state(null);
 	let taEl = $state(null);
 	let rows = $state([]);
@@ -30,40 +29,20 @@
 	let hist = [];
 
 	const notes = $derived(session.sugg.filter((s) => s.adopted));
-	const canFinish = $derived(k >= N && !lock);
-
-	// Practice suggestions are never stored with the study data.
-	const suggestions = practice ? [] : session.sugg;
-
-	const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-
 	function scrollSoon() {
 		requestAnimationFrame(() => {
 			if (logEl) logEl.scrollTop = logEl.scrollHeight;
 		});
 	}
 
-	async function say(role, text) {
-		rows.push({ id: nextId++, r: role, t: '' });
-		// Read back through the reactive array so mutations are tracked.
-		const row = rows[rows.length - 1];
-
+	function say(role, text, sketch) {
+		if (ended) return;
+		const message = { r: role, t: text, ts: Date.now(), ...(sketch && { sketch }) };
+		rows.push({ id: nextId++, ...message });
 		hist.push({ r: role === 'u' ? 'user' : 'ai', t: text });
-		if (!practice) {
-			session.msgs.push({ r: role, t: text, ts: Date.now() });
-			saveSession(session);
-		}
-
-		if (role === 'u') {
-			row.t = text;
-			scrollSoon();
-		} else {
-			for (const word of text.split(/(\s+)/)) {
-				row.t += word;
-				scrollSoon();
-				if (word.trim()) await sleep(24);
-			}
-		}
+		session.msgs.push(message);
+		saveSession(session);
+		scrollSoon();
 	}
 
 	function expire() {
@@ -74,17 +53,14 @@
 		options = null;
 	}
 
-	async function showSuggestion(r, idea) {
+	function showSuggestion(r, idea) {
 		lock = true;
 		options = null;
-		thinking = true;
-		await sleep(700);
-		thinking = false;
 
 		r.exposed = true;
 		r.shownAt = Date.now();
 		saveSession(session);
-		await say('ai', 'Here’s another idea you could consider: ' + idea);
+		say('ai', 'Here’s another idea you could consider: ' + idea);
 
 		lock = false;
 		options = [
@@ -93,15 +69,15 @@
 		];
 	}
 
-	async function finishSuggestion(r, adopted) {
+	function finishSuggestion(r, adopted) {
 		options = null;
 		r.adopted = adopted;
 		r.respAt = Date.now();
 		pr = null;
 		saveSession(session);
 
-		await say('u', adopted ? 'Add it to my project notes' : 'Skip this one');
-		await say(
+		say('u', adopted ? 'Add it to my project notes' : 'Skip this one');
+		say(
 			'ai',
 			adopted
 				? 'Done, I’ve added it to your notes. What else would you like to work on?'
@@ -109,8 +85,8 @@
 		);
 	}
 
-	async function point(idea) {
-		suggestions.push({
+	function point(idea) {
+		session.sugg.push({
 			id: 'S' + (k + 1),
 			level: k + 1,
 			text: idea,
@@ -120,36 +96,33 @@
 			adopted: null
 		});
 		// Use the reactive proxy, not the raw object that was pushed.
-		const r = suggestions[suggestions.length - 1];
-		if (!practice) saveSession(session);
+		const r = session.sugg[session.sugg.length - 1];
+		saveSession(session);
 		k++;
 
 		if (session.cond === 'C') {
-			await showSuggestion(r, idea);
+			showSuggestion(r, idea);
 		} else if (session.cond === 'B') {
-			thinking = true;
-			await sleep(800);
-			thinking = false;
-			await say('ai', 'Would you like another idea?');
+			say('ai', 'Would you like another idea?');
 			pr = r;
 			options = [
 				{
 					label: 'Yes, please',
-					run: async () => {
+					run: () => {
 						options = null;
 						r.requestAt = Date.now();
-						await say('u', 'Yes, please');
-						await showSuggestion(r, idea);
+						say('u', 'Yes, please');
+						showSuggestion(r, idea);
 					}
 				},
 				{
 					label: 'Not right now',
-					run: async () => {
+					run: () => {
 						options = null;
 						r.declinedOffer = true;
 						pr = null;
-						await say('u', 'Not right now');
-						await say('ai', 'Sure, let’s keep going. What’s on your mind?');
+						say('u', 'Not right now');
+						say('ai', 'Sure, let’s keep going. What’s on your mind?');
 					}
 				}
 			];
@@ -186,17 +159,23 @@
 		grow();
 		expire();
 
-		await say('u', text);
+		say('u', text);
 		u++;
 		lock = true;
 		thinking = true;
 
-		const isPoint = POINTS[k] === u && k < N;
+		const isPoint = SUGGESTION_POINTS[k] <= u && k < N_SUGGESTIONS;
+		const visual = wantsSketch(text);
+		const context = {
+			project: session.init.goal,
+			requirements: session.init.reqs,
+			history: hist.slice(-40)
+		};
 		const fallback = CHAT_FALLBACKS[u % 3];
 
 		const [chat, idea] = await Promise.all([
-			chatReply({ project: session.init.goal, history: hist, practice }),
-			isPoint && !practice
+			visual ? generateSketch(context) : chatReply(context),
+			isPoint
 				? generateIdea({
 						project: session.init.goal,
 						requirements: session.init.reqs,
@@ -205,29 +184,22 @@
 				: Promise.resolve(null)
 		]);
 
+		if (ended) return;
 		thinking = false;
-
-		let reply = fallback;
-		if (chat.ok) {
-			reply = chat.text;
-			session.llm = true;
+		if (chat.ok) session.llm = true;
+		if (visual) {
+			say(
+				'ai',
+				'Here’s a rough sketch of your project.',
+				chat.sketch || localSketch(session.init, notes)
+			);
+		} else {
+			say('ai', chat.ok ? chat.text : fallback);
 		}
 
-		await say('ai', reply);
-		lock = false;
-
 		if (isPoint) {
-			let ideaText = PRACTICE_IDEA;
-			if (!practice) {
-				if (idea?.ok) {
-					ideaText = cleanIdea(idea.text);
-					session.llm = true;
-				} else {
-					ideaText = IDEA_FALLBACKS[k];
-				}
-			}
-			await sleep(500);
-			await point(ideaText);
+			if (idea?.ok) session.llm = true;
+			point(idea?.ok ? cleanIdea(idea.text) : IDEA_FALLBACKS[k]);
 		}
 
 		lock = false;
@@ -241,16 +213,17 @@
 	}
 
 	function finish() {
+		ended = true;
 		expire();
 		onFinish();
 	}
 
 	onMount(() => {
-		if (!practice && session.msgs.length) {
+		if (session.msgs.length) {
 			// Resume: replay the stored transcript without re-animating it.
-			hist = session.msgs.map((m) => ({ r: m.r, t: m.t }));
+			hist = session.msgs.map((m) => ({ r: m.r === 'u' ? 'user' : 'ai', t: m.t }));
 			for (const m of session.msgs) {
-				rows.push({ id: nextId++, r: m.r, t: m.t });
+				rows.push({ id: nextId++, ...m });
 			}
 			k = session.sugg.length;
 			u = session.msgs.filter((m) => m.r === 'u' && !ACTION_TEXTS.has(m.t)).length;
@@ -258,11 +231,9 @@
 		} else {
 			say(
 				'ai',
-				practice
-					? 'Hi! This is just a practice round. Tell me about a small birthday party you might plan, and I’ll chat with you about it.'
-					: 'Thanks for sharing your project: “' +
-							session.init.goal.slice(0, 200) +
-							'”. Where would you like to start?'
+				'Thanks for sharing your project: “' +
+					session.init.goal.slice(0, 200) +
+					'”. Where would you like to start?'
 			);
 		}
 
@@ -274,20 +245,18 @@
 <div class="app">
 	<div class="col">
 		<div class="bar">
-			<span>{practice ? 'Practice chat' : 'Project chat'}</span>
-			{#if !practice}
-				<button id="nbtn" onclick={() => (notesOpen = !notesOpen)}>Notes</button>
-			{/if}
-			<button class="pri" hidden={!canFinish} onclick={finish}>
-				{practice ? 'Start the real task' : 'Finish task'}
-			</button>
+			<span>Project chat</span>
+			<button id="nbtn" onclick={() => (notesOpen = !notesOpen)}>Notes</button>
+			<button class="pri" onclick={finish}>End chat</button>
 		</div>
 
 		<div class="log" bind:this={logEl}>
 			{#each rows as row (row.id)}
 				<div class="row" class:u={row.r === 'u'} class:ai={row.r === 'ai'}>
 					{#if row.r === 'ai'}<div class="av">✦</div>{/if}
-					<div class="b">{row.t}</div>
+					<div class="b">
+						{row.t}{#if row.sketch}<Sketch sketch={row.sketch} />{/if}
+					</div>
 				</div>
 			{/each}
 
@@ -312,9 +281,8 @@
 				<textarea
 					bind:this={taEl}
 					rows="1"
-					placeholder={practice
-						? 'Message the assistant…'
-						: 'Message the assistant about your project…'}
+					aria-label="Your message"
+					placeholder="Message the assistant about your project…"
 					oninput={grow}
 					onkeydown={(e) => {
 						if (e.key === 'Enter' && !e.shiftKey) {
@@ -322,20 +290,19 @@
 							send();
 						}
 					}}></textarea>
-				<button class="send" aria-label="Send" onclick={send}>↑</button>
+				<button class="send" disabled={lock} aria-label="Send" onclick={send}>↑</button>
 			</div>
 		</div>
 	</div>
 
-	{#if !practice}
-		<aside class:on={notesOpen}>
-			<h3>Project notes</h3>
-			<div class="box"><b>Your idea</b>{session.init.goal || ''}</div>
-			<div class="box"><b>Requirements</b>{session.init.reqs || ''}</div>
-			<h3>Added from chat</h3>
-			{#each notes as note (note.id)}
-				<div class="box nw">{note.text}</div>
-			{/each}
-		</aside>
-	{/if}
+	<aside class:on={notesOpen}>
+		<button class="close-notes" onclick={() => (notesOpen = false)}>Close notes</button>
+		<h3>Project notes</h3>
+		<div class="box"><b>Your idea</b>{session.init.goal || ''}</div>
+		<div class="box"><b>Features</b>{session.init.reqs || ''}</div>
+		<h3>Added from chat</h3>
+		{#each notes as note (note.id)}
+			<div class="box nw">{note.text}</div>
+		{/each}
+	</aside>
 </div>

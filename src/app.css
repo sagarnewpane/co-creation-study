@@ -1,10 +1,10 @@
 :root {
-	--bg: #faf9f5;
+	--bg: #f7f4ee;
 	--sf: #fff;
 	--tx: #1f1e1d;
 	--mu: #77756e;
 	--bd: #e6e3da;
-	--ac: #c15f3c;
+	--ac: #62419a;
 	--ub: #ece8dc;
 	--sh: 0 1px 3px rgba(0, 0, 0, 0.06), 0 8px 24px rgba(0, 0, 0, 0.04);
 	box-sizing: border-box;
@@ -90,7 +90,7 @@ header b {
 	background: var(--bd);
 	overflow: hidden;
 	max-width: 360px;
-	margin-left: auto;
+	margin-left: 0;
 }
 
 #bar {
@@ -553,4 +553,140 @@ aside .box {
 	display: flex;
 	gap: 10px;
 	flex-wrap: wrap;
+}
+
+/* A dotted workspace and paper-like cards carry through the whole study. */
+#main {
+	background-image: radial-gradient(
+		color-mix(in srgb, var(--mu) 24%, transparent) 0.8px,
+		transparent 0.8px
+	);
+	background-size: 18px 18px;
+}
+header {
+	background: var(--sf);
+}
+.logo {
+	transform: rotate(-7deg);
+	box-shadow: 3px 3px 0 #e7b761;
+}
+.stage {
+	margin-left: auto;
+	white-space: nowrap;
+}
+.card {
+	border-top: 5px solid #aa95cc;
+	box-shadow: 4px 6px 0 color-mix(in srgb, var(--bd) 75%, transparent);
+}
+h2 {
+	font:
+		bold clamp(1.7rem, 4vw, 2.35rem)/1.15 Georgia,
+		serif;
+	margin-bottom: 0.75rem;
+}
+.guide {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 12px;
+	margin-bottom: 18px;
+}
+.guide section {
+	padding: 15px;
+	background: color-mix(in srgb, #baa2e8 16%, var(--sf));
+	border-radius: 4px 14px 14px 14px;
+	border-top: 3px solid #aa8bce;
+}
+.guide section:nth-child(2n) {
+	background: color-mix(in srgb, #76bfaa 16%, var(--sf));
+	border-color: #69a992;
+}
+.guide h3,
+.guide p {
+	margin: 0;
+}
+.guide h3 {
+	font-size: 1rem;
+	margin-bottom: 0.35rem;
+}
+.guide p {
+	font-size: 0.94rem;
+}
+.bar {
+	background: var(--sf);
+}
+.row.ai .b {
+	background: var(--sf);
+	border: 1px solid var(--bd);
+	padding: 10px 15px;
+	border-radius: 4px 15px 15px 15px;
+}
+.row.u .b {
+	background: color-mix(in srgb, #a58ccd 23%, var(--sf));
+}
+.pill input {
+	display: block;
+	position: absolute;
+	opacity: 0;
+	width: 1px;
+	height: 1px;
+}
+.pill input:focus-visible + span,
+button:focus-visible {
+	outline: 3px solid #9477b9;
+	outline-offset: 3px;
+}
+.close-notes {
+	display: none;
+}
+.err:empty {
+	display: none;
+}
+.card > button.pri {
+	margin-top: 0.4rem;
+}
+@media (max-width: 860px) {
+	.close-notes {
+		display: block;
+		float: right;
+	}
+}
+@media (max-width: 660px) {
+	header {
+		gap: 8px;
+		padding: 10px;
+	}
+	#pidl {
+		display: none;
+	}
+	.trk {
+		max-width: 40px;
+	}
+	.card {
+		margin: 14px auto;
+		width: calc(100% - 20px);
+		background: var(--sf);
+		border-radius: 14px;
+	}
+	.guide {
+		grid-template-columns: 1fr;
+	}
+	.lk {
+		gap: 4px;
+		flex-wrap: nowrap;
+	}
+	.lk .pill {
+		flex: 1;
+	}
+	.lk .pill span {
+		width: auto;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation: none !important;
+		transition: none !important;
+		scroll-behavior: auto !important;
+	}
 }

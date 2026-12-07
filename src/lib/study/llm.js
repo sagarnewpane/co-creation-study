@@ -1,3 +1,5 @@
+import { parseSketch } from './sketch.js';
+
 /**
  * Thin client for the server-side Groq proxy. Prompts and the API key live on
  * the server; the browser only sends the conversation context.
@@ -34,5 +36,13 @@ export async function generateIdea({ project, requirements, level }) {
 	} catch (error) {
 		console.warn('[study] idea fallback:', error.message);
 		return { ok: false, error: error.message };
+	}
+}
+
+export async function generateSketch(context) {
+	try {
+		return { ok: true, sketch: parseSketch(await post({ mode: 'sketch', ...context })) };
+	} catch {
+		return { ok: false };
 	}
 }

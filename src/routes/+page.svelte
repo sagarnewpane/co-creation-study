@@ -23,7 +23,6 @@
 		bg: 1,
 		goal: 2,
 		tut: 3,
-		practice: 3,
 		chat: 4,
 		final: 5,
 		aware: 6,
@@ -88,7 +87,7 @@
 					}))
 			: [
 					{ label: 'Your final project', text: session.final.goal },
-					{ label: 'Requirements', text: session.final.reqs },
+					{ label: 'Features', text: session.final.reqs },
 					...adopted.map((s) => ({ label: 'Element in your project', text: s.text }))
 				]
 	);
@@ -146,7 +145,9 @@
 	}
 
 	function onGoal(v) {
-		session.init = v;
+		const { starter, ...idea } = v;
+		session.init = idea;
+		session.projectStarter = starter || null;
 		persist();
 		step = 'tut';
 	}
@@ -246,8 +247,20 @@
 	{:else if step === 'goal'}
 		<Card
 			title="Your project idea"
-			intro="Think of a project you personally care about and would like to develop (an app, a product, a research idea, an event, a business…). Describe it below. Next, you will chat with an AI assistant about it."
+			intro="Choose a starting idea or write one of your own. You can edit your description before you start chatting."
 			fields={[
+				{
+					k: 'starter',
+					l: 'Choose a project',
+					t: 'starter',
+					opt: 1,
+					o: [
+						'A book swap for my neighborhood',
+						'A study planner for students',
+						'A community art event',
+						'A guide to local walking trails'
+					]
+				},
 				{
 					k: 'goal',
 					l: 'What is your project idea? What is it for, and who is it for?',
@@ -256,7 +269,7 @@
 				},
 				{
 					k: 'reqs',
-					l: 'Main requirements (what must it do or include?). One per line.',
+					l: 'Main features (what must it do or include?). One per line.',
 					t: 'area',
 					r: 4
 				},
@@ -267,18 +280,48 @@
 		/>
 	{:else if step === 'tut'}
 		<Card
-			title="Quick practice"
-			intro="You’ll chat with an AI assistant about your project, just like any AI chat tool. First, a short practice round on a different topic: planning a small birthday party. Practice responses are not analyzed.\n\nSend one message, then follow what appears in the chat."
+			title="Meet your project assistant"
+			intro="This conversation is yours to steer. Start with the part of your project you want to explore."
 			fields={[]}
-			button="Start practice"
-			onSubmit={() => (step = 'practice')}
-		/>
-	{:else if step === 'practice'}
-		<Chat {session} practice onFinish={() => (step = 'chat')} />
+			button="Start project chat"
+			onSubmit={() => (step = 'chat')}
+		>
+			<div class="guide">
+				<section>
+					<h3>Talk it through</h3>
+					<p>
+						Describe your audience or explain a feature. The assistant can ask questions to help you
+						put your idea into words.
+					</p>
+				</section>
+				<section>
+					<h3>See a rough sketch</h3>
+					<p>
+						Try “Show me a demo visual of my project.” You’ll get a concept board or wireframe using
+						details from your project.
+					</p>
+				</section>
+				<section>
+					<h3>Know the limits</h3>
+					<p>
+						Sketches are illustrations. The assistant can’t build or run your project, browse the
+						web, or test whether an idea works.
+					</p>
+				</section>
+				<section>
+					<h3>Finish when ready</h3>
+					<p>
+						Choose End chat whenever you’re ready to describe your final idea. You decide what to
+						keep.
+					</p>
+				</section>
+			</div>
+		</Card>
 	{:else if step === 'chat'}
 		<Chat
 			{session}
 			onFinish={() => {
+				session.chatEndedAt = Date.now();
 				persist();
 				step = 'final';
 			}}
@@ -294,7 +337,7 @@
 					t: 'area',
 					r: 4
 				},
-				{ k: 'reqs', l: 'Main requirements now. One per line.', t: 'area', r: 4 },
+				{ k: 'reqs', l: 'Main features now. One per line.', t: 'area', r: 4 },
 				{ k: 'crit', l: 'How will you know the project is successful?', t: 'area' }
 			]}
 			button="Continue"
