@@ -690,3 +690,30 @@ button:focus-visible {
 		scroll-behavior: auto !important;
 	}
 }
+
+.optional-answer {
+	margin: 0 0 1rem;
+}
+.optional-answer summary {
+	cursor: pointer;
+	color: var(--tx);
+	padding: 0.35rem 0;
+}
+.optional-answer small {
+	color: var(--mu);
+}
+.optional-answer .q[hidden] {
+	display: none;
+}
+.start-chat {
+	max-width: 720px;
+	margin: 0 auto 0.5rem;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+.start-chat button {
+	font-size: 0.9rem;
+	border-radius: 2rem;
+	padding: 0.35rem 0.8rem;
+}

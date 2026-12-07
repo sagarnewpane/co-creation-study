@@ -1,5 +1,5 @@
 <script>
-	let { field, values } = $props();
+	let { field, values, hideLabel = false } = $props();
 
 	let customGoal = '';
 	const name = 'r' + Math.random().toString(36).slice(2);
@@ -36,7 +36,7 @@
 	</div>
 {:else if field.t === 'sel' || field.t === 'starter'}
 	<div class="f">
-		<label class="q" for={field.k}>{field.l}</label>
+		<label hidden={hideLabel} class="q" for={field.k}>{field.l}</label>
 		<select
 			id={field.k}
 			value={values[field.k] ?? ''}
@@ -57,7 +57,7 @@
 	</div>
 {:else}
 	<div class="f">
-		<label class="q" for={field.k}>{field.l}</label>
+		<label hidden={hideLabel} class="q" for={field.k}>{field.l}</label>
 		{#if field.t === 'area'}
 			<textarea
 				id={field.k}

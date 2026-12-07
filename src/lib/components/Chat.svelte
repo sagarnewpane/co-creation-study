@@ -320,6 +320,14 @@
 		</div>
 
 		<div class="comp">
+			{#if u === 0}
+				<div class="start-chat">
+					<button onclick={() => send('Help me talk through my project idea.')}>
+						Talk through my idea
+					</button>
+					<button onclick={() => send('Show me a sketch of my project.')}>Sketch my idea</button>
+				</div>
+			{/if}
 			<div class="cbox">
 				<textarea
 					bind:this={taEl}

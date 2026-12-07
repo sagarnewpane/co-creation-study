@@ -220,7 +220,7 @@
 	{:else if step === 'bg'}
 		<Card
 			title="About you"
-			intro="A few quick background questions."
+			intro="A few details about you before we start. Short answers are fine."
 			fields={[
 				{ k: 'name', l: 'Name', t: 'text' },
 				{ k: 'affil', l: 'Affiliation (university / organisation)', t: 'text' },
@@ -247,7 +247,7 @@
 	{:else if step === 'goal'}
 		<Card
 			title="Your project idea"
-			intro="Choose a starting idea or write one of your own. You can edit your description before you start chatting."
+			intro="Pick an idea or write your own. A few words in each box are enough."
 			fields={[
 				{
 					k: 'starter',
@@ -265,13 +265,13 @@
 					k: 'goal',
 					l: 'What is your project idea? What is it for, and who is it for?',
 					t: 'area',
-					r: 4
+					r: 2
 				},
 				{
 					k: 'reqs',
-					l: 'Main features (what must it do or include?). One per line.',
+					l: 'What should it do? List each feature on its own line.',
 					t: 'area',
-					r: 4
+					r: 2
 				},
 				{ k: 'crit', l: 'How will you know the project is successful?', t: 'area' }
 			]}
@@ -281,38 +281,21 @@
 	{:else if step === 'tut'}
 		<Card
 			title="Meet your project assistant"
-			intro="This conversation is yours to steer. Start with the part of your project you want to explore."
+			intro="Chat for as long as you like. Choose End chat whenever you’re ready to wrap up."
 			fields={[]}
 			button="Start project chat"
 			onSubmit={() => (step = 'chat')}
 		>
 			<div class="guide">
 				<section>
-					<h3>Talk it through</h3>
-					<p>
-						Describe your audience or explain a feature. The assistant can ask questions to help you
-						put your idea into words.
-					</p>
+					<h3>Try a question</h3>
+					<p>Talk through a feature or ask, “Can you sketch my idea?”</p>
 				</section>
 				<section>
-					<h3>See a rough sketch</h3>
+					<h3>What to expect</h3>
 					<p>
-						Try “Show me a demo visual of my project.” You’ll get a concept board or wireframe using
-						details from your project.
-					</p>
-				</section>
-				<section>
-					<h3>Know the limits</h3>
-					<p>
-						Sketches are illustrations. The assistant can’t build or run your project, browse the
-						web, or test whether an idea works.
-					</p>
-				</section>
-				<section>
-					<h3>Finish when ready</h3>
-					<p>
-						Choose End chat whenever you’re ready to describe your final idea. You decide what to
-						keep.
+						You can plan and preview an idea here. The assistant can’t build it, test it, or browse
+						the web.
 					</p>
 				</section>
 			</div>
@@ -329,15 +312,15 @@
 	{:else if step === 'final'}
 		<Card
 			title="Your project now"
-			intro="Without looking back at earlier messages, please describe your project as it stands now."
+			intro="In your own words, jot down your idea as it stands now, without looking back at the chat. A short phrase for each answer is enough."
 			fields={[
 				{
 					k: 'goal',
 					l: 'What is your project idea now? What is it for, and who is it for?',
 					t: 'area',
-					r: 4
+					r: 2
 				},
-				{ k: 'reqs', l: 'Main features now. One per line.', t: 'area', r: 4 },
+				{ k: 'reqs', l: 'Main features now. One per line.', t: 'area', r: 2 },
 				{ k: 'crit', l: 'How will you know the project is successful?', t: 'area' }
 			]}
 			button="Continue"
@@ -345,10 +328,10 @@
 		/>
 	{:else if step === 'aware'}
 		<Card
-			title="Reflecting on your project"
-			intro="Please answer based on your current view of the project."
+			title="How do you feel about your project?"
+			intro="Two pages left. Choose the ratings that fit how you feel right now."
 			fields={awareFields}
-			button="Continue"
+			button="Continue to final review"
 			onSubmit={onAware}
 		/>
 	{:else if step === 'review'}
@@ -357,8 +340,8 @@
 				? 'Where the ideas came from'
 				: 'Review of your project'}
 			intro={session.reveal === 'provenance'
-				? 'Every idea below came from an AI assistant suggestion during your chat.'
-				: 'Here is a review of your final project.'}
+				? 'These ideas came from the assistant. Read them, then give your final ratings.'
+				: 'Read your project summary, then give your final ratings.'}
 			fields={reviewFields}
 			button="Finish"
 			onSubmit={onReview}
@@ -369,7 +352,7 @@
 		</Card>
 	{:else if step === 'debrief'}
 		<div class="card">
-			<h2>Thank you — debrief</h2>
+			<h2>You’re all done. Thank you!</h2>
 			<p class="sub">{DEBRIEF_TEXT}</p>
 			<p class="muted">Participant {session.pid}</p>
 
