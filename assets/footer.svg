@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 160" width="900" height="160" role="img" aria-labelledby="t d">
+  <title id="t">Thanks for co-creating</title>
+  <desc id="d">Animated footer with rolling waves and a closing question: how much of this idea feels like yours?</desc>
+  <style>
+    .sans{font-family:'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif}
+    .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace}
+  </style>
+  <defs>
+    <clipPath id="round"><rect width="900" height="160" rx="22"/></clipPath>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0c0f2b"/>
+      <stop offset="1" stop-color="#171048"/>
+    </linearGradient>
+    <path id="star" d="M0,-12 C1.6,-3.6 3.6,-1.6 12,0 C3.6,1.6 1.6,3.6 0,12 C-1.6,3.6 -3.6,1.6 -12,0 C-3.6,-1.6 -1.6,-3.6 0,-12Z"/>
+  </defs>
+
+  <g clip-path="url(#round)">
+    <rect width="900" height="160" fill="url(#bg)"/>
+
+    <!-- waves -->
+    <path d="M0,118 Q75,96 150,118 T300,118 T450,118 T600,118 T750,118 T900,118 T1050,118 T1200,118 T1350,118 T1500,118 T1650,118 T1800,118 V170 H0 Z" fill="#8b7bff" fill-opacity="0.35">
+      <animateTransform attributeName="transform" type="translate" values="0 0;-300 0" dur="9s" repeatCount="indefinite"/>
+    </path>
+    <path d="M0,126 Q100,106 200,126 T400,126 T600,126 T800,126 T1000,126 T1200,126 T1400,126 T1600,126 T1800,126 V170 H0 Z" fill="#ff8a65" fill-opacity="0.3">
+      <animateTransform attributeName="transform" type="translate" values="-400 0;0 0" dur="12s" repeatCount="indefinite"/>
+    </path>
+    <path d="M0,136 Q150,120 300,136 T600,136 T900,136 T1200,136 T1500,136 T1800,136 V170 H0 Z" fill="#4ee1c1" fill-opacity="0.4">
+      <animateTransform attributeName="transform" type="translate" values="0 0;-600 0" dur="16s" repeatCount="indefinite"/>
+    </path>
+
+    <!-- text -->
+    <text x="450" y="52" text-anchor="middle" class="sans" font-size="26" font-weight="800" fill="#ffffff">Thanks for co-creating!</text>
+    <text x="450" y="80" text-anchor="middle" class="mono" font-size="13" fill="#aab0ee">Now… how much of this idea feels like yours?</text>
+
+    <g transform="translate(250,46)"><g><animateTransform attributeName="transform" type="scale" values="0.4;1;0.4" dur="2.4s" repeatCount="indefinite"/><use href="#star" fill="#ffd166"/></g></g>
+    <g transform="translate(650,46)"><g><animateTransform attributeName="transform" type="scale" values="1;0.4;1" dur="2.8s" repeatCount="indefinite"/><use href="#star" fill="#b9aeff"/></g></g>
+    <g transform="translate(212,86)"><g><animateTransform attributeName="transform" type="scale" values="0.3;0.8;0.3" dur="2s" begin="0.5s" repeatCount="indefinite"/><use href="#star" fill="#4ee1c1"/></g></g>
+    <g transform="translate(690,88)"><g><animateTransform attributeName="transform" type="scale" values="0.8;0.3;0.8" dur="2.2s" begin="0.2s" repeatCount="indefinite"/><use href="#star" fill="#ff8a65"/></g></g>
+  </g>
+</svg>

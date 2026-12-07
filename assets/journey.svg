@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 270" width="900" height="270" role="img" aria-labelledby="t d">
+  <title id="t">The participant journey</title>
+  <desc id="d">An animated dot travels along a wavy path through five stations: consent, pick a spark, chat with the AI, reflect and rate, debrief.</desc>
+  <style>
+    .sans{font-family:'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif}
+    .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace}
+  </style>
+  <defs>
+    <clipPath id="round"><rect width="900" height="270" rx="22"/></clipPath>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0c0f2b"/>
+      <stop offset="1" stop-color="#171048"/>
+    </linearGradient>
+    <linearGradient id="prog" gradientUnits="userSpaceOnUse" x1="100" y1="0" x2="800" y2="0">
+      <stop offset="0" stop-color="#ff8a65"/>
+      <stop offset="0.25" stop-color="#ffd166"/>
+      <stop offset="0.5" stop-color="#8b7bff"/>
+      <stop offset="0.75" stop-color="#5fb8ff"/>
+      <stop offset="1" stop-color="#4ee1c1"/>
+    </linearGradient>
+    <path id="star" d="M0,-12 C1.6,-3.6 3.6,-1.6 12,0 C3.6,1.6 1.6,3.6 0,12 C-1.6,3.6 -3.6,1.6 -12,0 C-3.6,-1.6 -1.6,-3.6 0,-12Z"/>
+  </defs>
+
+  <g clip-path="url(#round)">
+    <rect width="900" height="270" fill="url(#bg)"/>
+    <text x="40" y="40" class="mono" font-size="12" letter-spacing="3" fill="#8f95d6">THE PARTICIPANT JOURNEY</text>
+
+    <!-- guide path + progress path -->
+    <path d="M100,120 C158,120 217,86 275,86 C333,86 392,120 450,120 C508,120 567,86 625,86 C683,86 742,120 800,120" fill="none" stroke="#2b3170" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 9"/>
+    <path d="M100,120 C158,120 217,86 275,86 C333,86 392,120 450,120 C508,120 567,86 625,86 C683,86 742,120 800,120" fill="none" stroke="url(#prog)" stroke-width="5" stroke-linecap="round" pathLength="1" stroke-dasharray="1 2">
+      <animate attributeName="stroke-dashoffset" values="1.02;1.02;0;0;1.02" keyTimes="0;0.03;0.85;0.95;1" dur="12s" repeatCount="indefinite"/>
+    </path>
+
+    <!-- the AI chimes in at station 3 -->
+    <g transform="translate(450,70)"><g><animateTransform attributeName="transform" type="scale" values="0.6;1.2;0.6" dur="2.4s" repeatCount="indefinite"/><use href="#star" fill="#b9aeff"/></g></g>
+    <text x="450" y="46" text-anchor="middle" class="mono" font-size="11" fill="#b9aeff">the AI chimes in</text>
+
+    <!-- stations -->
+    <g text-anchor="middle" class="mono" font-size="15" font-weight="700">
+      <circle cx="100" cy="120" r="20" fill="#1a1d4a" stroke="#ff8a65" stroke-width="2.5">
+        <animate attributeName="fill" values="#1a1d4a;#ff8a65;#1a1d4a" keyTimes="0;0.03;0.95" calcMode="discrete" dur="12s" repeatCount="indefinite"/>
+      </circle>
+      <text x="100" y="125.5" fill="#ffd9cc">1<animate attributeName="fill" values="#ffd9cc;#0c0f2b;#ffd9cc" keyTimes="0;0.03;0.95" calcMode="discrete" dur="12s" repeatCount="indefinite"/></text>
+
+      <circle cx="275" cy="86" r="20" fill="#1a1d4a" stroke="#ffd166" stroke-width="2.5">
+        <animate attributeName="fill" values="#1a1d4a;#ffd166;#1a1d4a" keyTimes="0;0.235;0.95" calcMode="discrete" dur="12s" repeatCount="indefinite"/>
+      </circle>
+      <text x="275" y="91.5" fill="#fff0c2">2<animate attributeName="fill" values="#fff0c2;#0c0f2b;#fff0c2" keyTimes="0;0.235;0.95" calcMode="discrete" dur="12s" repeatCount="indefinite"/></text>
+
+      <circle cx="450" cy="120" r="20" fill="#1a1d4a" stroke="#8b7bff" stroke-width="2.5">
+        <animate attributeName="fill" values="#1a1d4a;#8b7bff;#1a1d4a" keyTimes="0;0.44;0.95" calcMode="discrete" dur="12s" repeatCount="indefinite"/>
+      </circle>
+      <text x="450" y="125.5" fill="#d9d3ff">3<animate attributeName="fill" values="#d9d3ff;#0c0f2b;#d9d3ff" keyTimes="0;0.44;0.95" calcMode="discrete" dur="12s" repeatCount="indefinite"/></text>
+
+      <circle cx="625" cy="86" r="20" fill="#1a1d4a" stroke="#5fb8ff" stroke-width="2.5">
+        <animate attributeName="fill" values="#1a1d4a;#5fb8ff;#1a1d4a" keyTimes="0;0.645;0.95" calcMode="discrete" dur="12s" repeatCount="indefinite"/>
+      </circle>
+      <text x="625" y="91.5" fill="#d2ebff">4<animate attributeName="fill" values="#d2ebff;#0c0f2b;#d2ebff" keyTimes="0;0.645;0.95" calcMode="discrete" dur="12s" repeatCount="indefinite"/></text>
+
+      <circle cx="800" cy="120" r="20" fill="#1a1d4a" stroke="#4ee1c1" stroke-width="2.5">
+        <animate attributeName="fill" values="#1a1d4a;#4ee1c1;#1a1d4a" keyTimes="0;0.85;0.95" calcMode="discrete" dur="12s" repeatCount="indefinite"/>
+      </circle>
+      <text x="800" y="125.5" fill="#cdfaef">5<animate attributeName="fill" values="#cdfaef;#0c0f2b;#cdfaef" keyTimes="0;0.85;0.95" calcMode="discrete" dur="12s" repeatCount="indefinite"/></text>
+    </g>
+
+    <!-- arrival pings -->
+    <g fill="none" stroke-width="2">
+      <circle cx="100" cy="120" r="20" stroke="#ff8a65" opacity="0"><animate attributeName="r" values="20;20;38;38" keyTimes="0;0.03;0.11;1" dur="12s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0.8;0;0" keyTimes="0;0.03;0.11;1" dur="12s" repeatCount="indefinite"/></circle>
+      <circle cx="275" cy="86" r="20" stroke="#ffd166" opacity="0"><animate attributeName="r" values="20;20;38;38" keyTimes="0;0.235;0.315;1" dur="12s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0.8;0;0" keyTimes="0;0.235;0.315;1" dur="12s" repeatCount="indefinite"/></circle>
+      <circle cx="450" cy="120" r="20" stroke="#8b7bff" opacity="0"><animate attributeName="r" values="20;20;38;38" keyTimes="0;0.44;0.52;1" dur="12s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0.8;0;0" keyTimes="0;0.44;0.52;1" dur="12s" repeatCount="indefinite"/></circle>
+      <circle cx="625" cy="86" r="20" stroke="#5fb8ff" opacity="0"><animate attributeName="r" values="20;20;38;38" keyTimes="0;0.645;0.725;1" dur="12s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0.8;0;0" keyTimes="0;0.645;0.725;1" dur="12s" repeatCount="indefinite"/></circle>
+      <circle cx="800" cy="120" r="20" stroke="#4ee1c1" opacity="0"><animate attributeName="r" values="20;20;38;38" keyTimes="0;0.85;0.93;1" dur="12s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0.8;0;0" keyTimes="0;0.85;0.93;1" dur="12s" repeatCount="indefinite"/></circle>
+    </g>
+
+    <!-- the participant -->
+    <g>
+      <animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.03;0.85;1" path="M100,120 C158,120 217,86 275,86 C333,86 392,120 450,120 C508,120 567,86 625,86 C683,86 742,120 800,120"/>
+      <circle r="16" fill="#ffffff" fill-opacity="0.22"><animate attributeName="r" values="12;18;12" dur="1.4s" repeatCount="indefinite"/></circle>
+      <circle r="7" fill="#ffffff"/>
+    </g>
+
+    <!-- labels -->
+    <g text-anchor="middle">
+      <text x="100" y="186" class="sans" font-size="15" font-weight="700" fill="#ffffff">Consent</text>
+      <g class="mono" font-size="10.5" fill="#9aa1e0">
+        <text x="100" y="206">consent + background</text>
+        <text x="100" y="221">describe the idea</text>
+      </g>
+
+      <text x="275" y="186" class="sans" font-size="15" font-weight="700" fill="#ffffff">Pick a spark</text>
+      <g class="mono" font-size="10.5" fill="#9aa1e0">
+        <text x="275" y="206">pick a starter or</text>
+        <text x="275" y="221">write your own idea</text>
+        <text x="275" y="236">read the chat guide</text>
+      </g>
+
+      <text x="450" y="186" class="sans" font-size="15" font-weight="700" fill="#ffffff">Chat</text>
+      <g class="mono" font-size="10.5" fill="#9aa1e0">
+        <text x="450" y="206">chat with the AI</text>
+        <text x="450" y="221">up to 5 nudges land</text>
+        <text x="450" y="236">sketches on request</text>
+      </g>
+
+      <text x="625" y="186" class="sans" font-size="15" font-weight="700" fill="#ffffff">Reflect</text>
+      <g class="mono" font-size="10.5" fill="#9aa1e0">
+        <text x="625" y="206">describe it again</text>
+        <text x="625" y="221">rate ownership, control,</text>
+        <text x="625" y="236">commitment; keep or drop</text>
+      </g>
+
+      <text x="800" y="186" class="sans" font-size="15" font-weight="700" fill="#ffffff">Debrief</text>
+      <g class="mono" font-size="10.5" fill="#9aa1e0">
+        <text x="800" y="206">saved to the database</text>
+        <text x="800" y="221">JSON download backup</text>
+      </g>
+    </g>
+  </g>
+</svg>
