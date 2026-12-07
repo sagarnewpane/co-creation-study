@@ -1,5 +1,5 @@
 -- Study sessions: one row per completed participant session.
--- Run this in the Supabase SQL editor (or via `supabase db push`).
+-- Run this in the Supabase SQL editor (Dashboard → SQL Editor → New query).
 
 create table if not exists public.study_sessions (
 	pid text primary key check (pid ~ '^P[A-Z0-9]{6}$'),
