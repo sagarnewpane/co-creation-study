@@ -4,6 +4,7 @@
 	import Card from '#lib/components/Card.svelte';
 	import Chat from '#lib/components/Chat.svelte';
 	import { LIKERT_ITEMS } from '#lib/study/config.js';
+	import { saveSessionToServer } from '#lib/study/api.js';
 	import {
 		clearDraft,
 		conditionFromHash,
@@ -39,6 +40,7 @@
 	let step = $state('consent');
 	let draft = $state(null);
 	let downloaded = $state('');
+	let saveStatus = $state('idle'); // idle | saving | saved | error | unavailable
 
 	const adopted = $derived(session.sugg.filter((s) => s.adopted));
 
@@ -96,6 +98,18 @@
 		if (found && resumeStep(found) !== 'consent') draft = found;
 	});
 
+	async function saveToDatabase() {
+		if (saveStatus === 'saving') return;
+		saveStatus = 'saving';
+		try {
+			await saveSessionToServer($state.snapshot(session));
+			saveStatus = 'saved';
+		} catch (error) {
+			console.warn('[study] database save failed:', error.message);
+			saveStatus = error.status === 503 ? 'unavailable' : 'error';
+		}
+	}
+
 	function persist() {
 		saveSession(session);
 	}
@@ -106,6 +120,7 @@
 		step = resumeStep(draft);
 		draft = null;
 		persist();
+		if (step === 'debrief' && session.done) saveToDatabase();
 	}
 
 	function startFresh() {
@@ -157,11 +172,13 @@
 		session.done = Date.now();
 		persist();
 		step = 'debrief';
+		saveToDatabase();
 	}
 
 	function download() {
 		downloaded = downloadSession(session);
 		clearDraft();
+		if (saveStatus === 'idle' || saveStatus === 'error') saveToDatabase();
 	}
 </script>
 
@@ -171,7 +188,7 @@
 	{#if step === 'consent'}
 		<Card
 			title="Welcome"
-			intro={'This study looks at how people develop project ideas while chatting with an AI assistant. It takes about 20 minutes. Your responses are stored under an anonymous ID and used for research only. Chat messages are sent to an AI provider (Groq) to generate replies. You can stop at any time.\n\nYour participant ID: ' +
+			intro={'This study looks at how people develop project ideas while chatting with an AI assistant. It takes about 20 minutes. Your responses are stored under an anonymous ID in a research database and used for research only. Chat messages are sent to an AI provider (Groq) to generate replies. You can stop at any time.\n\nYour participant ID: ' +
 				session.pid}
 			fields={[
 				{
@@ -312,9 +329,26 @@
 			<h2>Thank you — debrief</h2>
 			<p class="sub">{DEBRIEF_TEXT}</p>
 			<p class="muted">Participant {session.pid}</p>
+
+			{#if saveStatus === 'saving'}
+				<p class="muted">Saving your responses…</p>
+			{:else if saveStatus === 'saved'}
+				<p class="muted">Your responses were saved to the research database.</p>
+			{:else if saveStatus === 'unavailable'}
+				<p class="muted">
+					Automatic saving isn’t available right now. Please download your data below so it isn’t
+					lost.
+				</p>
+			{:else if saveStatus === 'error'}
+				<p class="err">Automatic save failed. Please download your data below so it isn’t lost.</p>
+			{/if}
+
 			<div class="actions">
 				<button class="pri" onclick={download}>Download my data</button>
 				<button onclick={startFresh}>Start a new session</button>
+				{#if saveStatus === 'error'}
+					<button onclick={saveToDatabase}>Retry save</button>
+				{/if}
 			</div>
 			{#if downloaded}
 				<p class="muted">Saved as {downloaded}</p>
